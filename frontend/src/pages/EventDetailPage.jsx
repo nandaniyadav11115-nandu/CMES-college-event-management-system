@@ -136,6 +136,39 @@ const EventDetailPage = () => {
     }
   };
 
+  const handleExportCSV = () => {
+    if (!participants || participants.length === 0) return;
+    
+    // CSV headers
+    const headers = ['Name', 'Email', 'College', 'Payment Status', 'Transaction ID', 'Special Requirements'];
+    
+    // Map participant data to CSV rows
+    const rows = participants.map(p => [
+      `"${(p.name || '').replace(/"/g, '""')}"`,
+      `"${(p.email || '').replace(/"/g, '""')}"`,
+      `"${(p.college || '').replace(/"/g, '""')}"`,
+      `"${(p.paymentStatus || '').replace(/"/g, '""')}"`,
+      `"${(p.transactionId || '').replace(/"/g, '""')}"`,
+      `"${(p.specialRequirements || '').replace(/"/g, '""')}"`
+    ]);
+    
+    const csvContent = [
+      headers.join(','),
+      ...rows.map(row => row.join(','))
+    ].join('\n');
+    
+    // Create download link
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.setAttribute('href', url);
+    link.setAttribute('download', `${event?.title || 'event'}_participants.csv`);
+    link.style.visibility = 'hidden';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
   // Format date to readable format
   const formatDate = (dateString) => {
     if (!dateString || isNaN(new Date(dateString))) return 'Invalid Date';
@@ -395,9 +428,22 @@ const EventDetailPage = () => {
         {isOrganizerOrAdmin && (
           <div className="mt-8 bg-white shadow sm:rounded-lg">
             <div className="px-4 py-5 sm:p-6">
-              <h3 className="text-lg leading-6 font-medium text-gray-900">
-                Registered Participants ({participants ? participants.length : 0})
-              </h3>
+              <div className="flex justify-between items-center mb-4">
+                <h3 className="text-lg leading-6 font-medium text-gray-900">
+                  Registered Participants ({participants ? participants.length : 0})
+                </h3>
+                {participants && participants.length > 0 && (
+                  <button
+                    onClick={handleExportCSV}
+                    className="inline-flex items-center px-3 py-1.5 border border-indigo-600 text-sm font-medium rounded-md text-indigo-600 bg-white hover:bg-indigo-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                  >
+                    <svg className="h-5 w-5 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                    </svg>
+                    Export CSV
+                  </button>
+                )}
+              </div>
               <div className="mt-4">
                 {participants && participants.length > 0 ? (
                   <ul className="divide-y divide-gray-200">
