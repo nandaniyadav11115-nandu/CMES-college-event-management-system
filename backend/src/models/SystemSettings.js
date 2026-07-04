@@ -46,11 +46,11 @@ const systemSettingsSchema = new mongoose.Schema({
   },
   systemEmailAddress: {
     type: String,
-    default: 'system@univent.com'
+    default: 'system@collegeevents.com'
   },
   smtpServer: {
     type: String,
-    default: 'smtp.univent.com'
+    default: 'smtp.gmail.com'
   },
   smtpPort: {
     type: Number,
